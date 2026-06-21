@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graduation Portfolio · Computer Engineering 2026</title>
+  <!-- Tailwind via CDN + custom style -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    /* MAROON & YELLOW THEME */
+    body {
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      background: #3b0f0f;  /* deep maroon */
+      color: #fef9e7;
+    }
+    .maroon { color: #7a1f1f; }
+    .bg-maroon { background: #7a1f1f; }
+    .border-maroon { border-color: #7a1f1f; }
+    .gold { color: #f5c842; }
+    .bg-gold { background: #f5c842; }
+    .border-gold { border-color: #f5c842; }
+    .bg-darkmaroon { background: #2a0a0a; }
+    .text-darkmaroon { color: #2a0a0a; }
+
+    .hero-gradient {
+      background: radial-gradient(circle at 30% 30%, #5e1a1a, #2a0a0a 80%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(245, 200, 66, 0.25);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+    }
+    .floating-cap {
+      animation: floatCap 6s ease-in-out infinite;
+    }
+    @keyframes floatCap {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+    .masonry-grid {
+      column-count: 3;
+      column-gap: 1rem;
+    }
+    .masonry-grid > div {
+      break-inside: avoid;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 768px) { .masonry-grid { column-count: 2; } }
+    @media (max-width: 480px) { .masonry-grid { column-count: 1; } }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.88);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      backdrop-filter: blur(4px);
+    }
+    .lightbox.show { display: flex; }
+    .lightbox img { max-width: 90%; max-height: 80%; border: 3px solid #f5c842; border-radius: 20px; }
+
+    .video-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(6px);
+    }
+    .video-modal.show { display: flex; }
+    .video-modal iframe { width: 80%; height: 60%; border-radius: 20px; border: 2px solid #f5c842; }
+
+    .timeline-item {
+      border-left: 3px solid #f5c842;
+      padding-left: 1.5rem;
+      position: relative;
+    }
+    .timeline-item::before {
+      content: "🎓";
+      position: absolute;
+      left: -1.2rem;
+      top: -0.2rem;
+      font-size: 1.8rem;
+    }
+
+    .memory-card {
+      background: #2a0a0a;
+      border-radius: 20px;
+      padding: 1.2rem;
+      border-left: 4px solid #f5c842;
+    }
+
+    .dark-toggle {
+      background: #3b1a1a;
+      border-radius: 40px;
+      padding: 8px 16px;
+      cursor: pointer;
+      border: 1px solid #f5c842;
+    }
+
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: #2a0a0a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s;
+    }
+    #loading-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cap-loader {
+      font-size: 4rem;
+      animation: spinCap 1.5s infinite linear;
+    }
+    @keyframes spinCap {
+      0% { transform: rotate(0) scale(1); }
+      50% { transform: rotate(20deg) scale(1.2); }
+      100% { transform: rotate(0) scale(1); }
+    }
+
+    .btn-gold {
+      background: #f5c842;
+      color: #2a0a0a;
+      font-weight: 700;
+      padding: 10px 28px;
+      border-radius: 60px;
+      transition: all 0.25s;
+      border: none;
+      box-shadow: 0 4px 15px rgba(245, 200, 66, 0.3);
+    }
+    .btn-gold:hover {
+      background: #fad86a;
+      transform: scale(1.03);
+      box-shadow: 0 8px 25px rgba(245, 200, 66, 0.5);
+    }
+
+    /* scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 3rem !important; }
+    }
+
+    /* custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #2a0a0a; }
+    ::-webkit-scrollbar-thumb { background: #f5c842; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="cap-loader">🎓</div>
+  <p class="text-gold text-xl mt-4 font-light tracking-widest">loading memories...</p>
+</div>
+
+<!-- CONFETTI CANVAS -->
+<canvas id="confetti-canvas"></canvas>
+
+<!-- MAIN CONTENT -->
+<main class="relative">
+
+  <!-- HERO SECTION -->
+  <section id="home" class="hero-gradient min-h-screen flex items-center justify-center px-4 relative overflow-hidden">
+    <!-- floating caps background -->
+    <div class="absolute top-10 left-10 text-5xl opacity-20 floating-cap">🎓</div>
+    <div class="absolute bottom-20 right-10 text-6xl opacity-20 floating-cap" style="animation-delay: 2s;">🎓</div>
+    <div class="absolute top-1/3 right-1/4 text-4xl opacity-10 floating-cap" style="animation-delay: 4s;">🎓</div>
+
+    <div class="text-center max-w-4xl z-10 glass-card p-8 md:p-12 rounded-3xl">
+      <h1 class="text-5xl md:text-7xl font-bold text-white tracking-tight">Barangan Marden</h1>
+      <p class="text-2xl md:text-4xl font-light gold mt-2">My Graduation Journey</p>
+      <p class="text-xl md:text-2xl text-white/90 mt-1 font-medium">Bachelor of Science in Computer Engineering</p>
+      <div class="h-1 w-24 bg-gold mx-auto my-4 rounded-full"></div>
+      <p class="text-base md:text-lg text-gray-300 italic max-w-2xl mx-auto leading-relaxed">
+        "Every sleepless night, every challenge, and every sacrifice led me to this moment. 
+        This is not just my graduation; it is a celebration of faith, perseverance, and dreams fulfilled."
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 mt-8">
+        <button class="btn-gold" onclick="document.getElementById('gallery').scrollIntoView({behavior:'smooth'})"><i class="fas fa-images mr-2"></i>View Memories</button>
+        <button class="btn-gold" onclick="document.getElementById('videos').scrollIntoView({behavior:'smooth'})"><i class="fas fa-play mr-2"></i>Watch Graduation Video</button>
+      </div>
+    </div>
+    <!-- dark mode toggle (floating) -->
+    <div class="absolute top-6 right-6 z-50">
+      <button id="darkToggle" class="dark-toggle text-white text-sm flex items-center gap-2"><i class="fas fa-moon"></i> <span id="darkLabel">Dark</span></button>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="py-20 px-4 bg-darkmaroon/80 max-w-6xl mx-auto">
+    <div class="grid md:grid-cols-2 gap-12 items-center reveal">
+      <div class="flex justify-center">
+        <div class="w-64 h-64 rounded-full border-4 border-gold overflow-hidden shadow-2xl shadow-gold/20">
+          <img src="marden.png" alt="Profile" class="w-full h-full object-cover" />
+        </div>
+      </div>
+      <div>
+        <h2 class="text-4xl font-bold gold mb-2">About Me</h2>
+        <p class="text-xl text-white/80">BS Computer Engineering · Northwestern University</p>
+        <p class="text-gold/80 text-sm mb-4">Batch 2026</p>
+        <p class="text-gray-300 leading-relaxed">
+          Passionate about embedded systems, AI, and full-stack development. 
+          Throughout my academic journey, I have been a dean’s lister, research assistant, 
+          and president of the Computing Society. This portfolio captures the milestones 
+          and the people who made this dream possible.
+        </p>
+        <div class="flex gap-4 mt-4">
+          <span class="bg-gold/20 text-gold px-4 py-1 rounded-full text-sm">🏅 software dev</span>
+          <span class="bg-gold/20 text-gold px-4 py-1 rounded-full text-sm">💻 Web Dev</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY (Masonry) -->
+  <section id="gallery" class="py-20 px-4 max-w-6xl mx-auto">
+    <h2 class="text-4xl font-bold gold text-center mb-12 reveal">Graduation Gallery</h2>
+    <div class="masonry-grid" id="galleryGrid">
+      <div><img src="a.jpg" alt="grad" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+      <div><img src="b.jpg" alt="family" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+      <div><img src="c.jpg" alt="friends" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+      <div><img src="d.jpg" alt="prof" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+      <div><img src="e.jpg" alt="childhood" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+      <div><img src="j.jpg" alt="college" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+      <div><img src="h.jpg" alt="pictorial" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+      <div><img src="i.jpg" alt="classmates" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+      <div><img src="g.jpg" alt="memory" class="rounded-xl hover:scale-105 transition cursor-pointer border-2 border-gold/30" onclick="openLightbox(this.src)"/></div>
+    </div>
+  </section>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
+    <img id="lightboxImg" src="" alt="enlarged" />
+  </div>
+
+  <!-- VIDEO SECTION -->
+  <section id="videos" class="py-20 px-4 bg-darkmaroon/60 max-w-6xl mx-auto">
+    <h2 class="text-4xl font-bold gold text-center mb-12 reveal">🎬 Graduation Videos</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="glass-card p-4 rounded-2xl text-center hover:shadow-gold/20 hover:shadow-xl transition cursor-pointer" onclick="openVideo('grad.mp4')">
+        <div class="text-6xl mb-2">🎥</div>
+        <h3 class="text-xl font-semibold">Ceremony</h3>
+        <p class="text-sm text-gray-400">March 2026</p>
+        <div class="w-12 h-12 mx-auto mt-2 bg-gold/20 rounded-full flex items-center justify-center"><i class="fas fa-play text-gold text-xl"></i></div>
+      </div>
+      <div class="glass-card p-4 rounded-2xl text-center hover:shadow-gold/20 hover:shadow-xl transition cursor-pointer" onclick="openVideo('mirror.mp4')">
+        <div class="text-6xl mb-2">📸</div>
+        <h3 class="text-xl font-semibold">firt Project</h3>
+        <p class="text-sm text-gray-400">smart mirror</p>
+        <div class="w-12 h-12 mx-auto mt-2 bg-gold/20 rounded-full flex items-center justify-center"><i class="fas fa-play text-gold text-xl"></i></div>
+      </div>
+      <div class="glass-card p-4 rounded-2xl text-center hover:shadow-gold/20 hover:shadow-xl transition cursor-pointer" onclick="openVideo('marden.mp4')">
+        <div class="text-6xl mb-2">👨</div>
+        <h3 class="text-xl font-semibold">Project Showcase</h3>
+        <p class="text-sm text-gray-400">Wind solar powered charging station</p>
+        <div class="w-12 h-12 mx-auto mt-2 bg-gold/20 rounded-full flex items-center justify-center"><i class="fas fa-play text-gold text-xl"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO MODAL -->
+  <div class="video-modal" id="videoModal" onclick="this.classList.remove('show')">
+    <iframe id="videoIframe" src="" frameborder="0" allowfullscreen></iframe>
+  </div>
+
+
+  <!-- TIMELINE -->
+  <section id="timeline" class="py-20 px-4 bg-darkmaroon/70 max-w-4xl mx-auto">
+    <h2 class="text-4xl font-bold gold text-center mb-12 reveal">⏳ Timeline of My Journey</h2>
+    <div class="space-y-8">
+      <div class="timeline-item reveal"><span class="text-gold font-bold">2014-2015</span><h3 class="text-xl">Elementary</h3><p class="text-gray-300">Gumahang, Aroroy, Masbate</p></div>
+      <div class="timeline-item reveal"><span class="text-gold font-bold">2016-2019</span><h3 class="text-xl">Junior High</h3><p class="text-gray-300">Teresita C. Young Memorial High School</p></div>
+      <div class="timeline-item reveal"><span class="text-gold font-bold">2019-2021</span><h3 class="text-xl">Senior High</h3><p class="text-gray-300">Teresita C. Young Memorial High School</p></div>
+      <div class="timeline-item reveal"><span class="text-gold font-bold">2021-2026</span><h3 class="text-xl">College Life</h3><p class="text-gray-300">Northwestern University</p></div>
+      <div class="timeline-item reveal"><span class="text-gold font-bold">2025</span><h3 class="text-xl">Internship</h3><p class="text-gray-300">Department of Migrant Workers (DMW)</p></div>
+      <div class="timeline-item reveal"><span class="text-gold font-bold">2026</span><h3 class="text-xl">Graduation Day</h3><p class="text-gray-300">🎉 BS Computer Engineering</p></div>
+    </div>
+  </section>
+
+  <!-- THANK YOU -->
+  <section id="thankyou" class="py-20 px-4 max-w-4xl mx-auto text-center">
+    <h2 class="text-4xl font-bold gold mb-6 reveal">🙏 Thank You</h2>
+    <div class="glass-card p-8 rounded-3xl reveal">
+      <p class="text-lg text-gray-200 leading-relaxed italic">
+        "Above all, I thank God for guiding me through every trial and blessing me with strength when I wanted to give up. 
+        To my Lolo and Lola, thank you for believing in me and making sacrifices so I could continue my studies. 
+        This diploma is not mine alone—it is ours."
+      </p>
+      <div class="flex flex-wrap justify-center gap-6 mt-6 text-3xl">
+        <span>🙏</span><span>👴👵</span><span>👨‍👩‍👦</span><span>👫</span><span>🧑‍🏫</span>
+      </div>
+      <p class="text-gold/70 mt-4">— with love, Marden</p>
+    </div>
+  </section>
+
+  <!-- MEMORY WALL -->
+  <section id="memorywall" class="py-20 px-4 max-w-4xl mx-auto">
+    <h2 class="text-4xl font-bold gold text-center mb-8 reveal">💬 Memory Wall</h2>
+    <div class="glass-card p-6 rounded-3xl">
+      <div id="messagesContainer" class="space-y-4 max-h-80 overflow-y-auto mb-6"></div>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="msgInput" type="text" placeholder="Leave a congratulatory message..." class="flex-1 bg-darkmaroon/60 border border-gold/40 rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-gold"/>
+        <button id="postMsgBtn" class="btn-gold px-6 py-3 rounded-xl"><i class="fas fa-pen mr-2"></i>Post</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKGROUND MUSIC -->
+  <div class="fixed bottom-6 left-6 z-50 flex items-center gap-3 glass-card px-4 py-2 rounded-full">
+    <i class="fas fa-music text-gold text-xl"></i>
+    <button id="playBtn" class="text-white hover:text-gold"><i class="fas fa-play"></i></button>
+    <input id="volumeSlider" type="range" min="0" max="1" step="0.1" value="0.5" class="w-20 accent-gold" />
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="py-10 text-center border-t border-gold/20 bg-darkmaroon/90">
+    <p class="text-gold text-xl font-semibold">Class of 2026 – Bachelor of Science in Computer Engineering</p>
+    <div class="flex justify-center gap-6 text-2xl my-4 text-gray-300">
+      <a href="#" class="hover:text-gold"><i class="fab fa-facebook"></i></a>
+      <a href="#" class="hover:text-gold"><i class="fab fa-instagram"></i></a>
+      <a href="#" class="hover:text-gold"><i class="fab fa-linkedin"></i></a>
+      <a href="#" class="hover:text-gold"><i class="fab fa-youtube"></i></a>
+    </div>
+    <p class="text-sm text-gray-400">© 2026 · Made with <i class="fas fa-heart text-red-400"></i> by Marden</p>
+  </footer>
+</main>
+
+<script>
+  // ---------- LOADING SCREEN ----------
+  window.addEventListener('load', ()=>{
+    document.getElementById('loading-screen').classList.add('hidden');
+    startConfetti();
+  });
+
+  // ---------- CONFETTI ----------
+  function startConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let pieces = [];
+    for(let i=0; i<150; i++){
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: 6+Math.random()*8,
+        h: 4+Math.random()*6,
+        color: ['#f5c842','#ffffff','#fad86a','#7a1f1f','#e6b422'][Math.floor(Math.random()*5)],
+        vy: 2+Math.random()*3,
+        vx: (Math.random()-0.5)*1.2,
+        rot: Math.random()*360,
+        rv: (Math.random()-0.5)*4
+      });
+    }
+    let frame=0;
+    function draw() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      pieces.forEach(p=>{
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(frame/50 + p.x/100)*0.3;
+        p.rot += p.rv;
+        if(p.y > canvas.height){ p.y = -20; p.x = Math.random()*canvas.width; }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      frame++;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+
+  // ---------- LIGHTBOX ----------
+  function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('show');
+  }
+
+  // ---------- VIDEO MODAL ----------
+  function openVideo(url) {
+    document.getElementById('videoIframe').src = url;
+    document.getElementById('videoModal').classList.add('show');
+  }
+
+  // ---------- SCROLL REVEAL ----------
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.2 });
+  reveals.forEach(r=>observer.observe(r));
+
+  // ---------- MEMORY WALL (localStorage) ----------
+  const msgContainer = document.getElementById('messagesContainer');
+  const msgInput = document.getElementById('msgInput');
+  const postBtn = document.getElementById('postMsgBtn');
+
+  function loadMessages(){
+    const msgs = JSON.parse(localStorage.getItem('gradMessages')) || [];
+    msgContainer.innerHTML = msgs.map(m => `<div class="memory-card text-white/90"><i class="fas fa-quote-left text-gold mr-2"></i>${m}</div>`).join('');
+  }
+  function addMessage(text){
+    if(!text.trim()) return;
+    const msgs = JSON.parse(localStorage.getItem('gradMessages')) || [];
+    msgs.push(text);
+    localStorage.setItem('gradMessages', JSON.stringify(msgs));
+    loadMessages();
+    msgInput.value = '';
+  }
+  postBtn.addEventListener('click', ()=> addMessage(msgInput.value));
+  msgInput.addEventListener('keydown', e=>{ if(e.key==='Enter') addMessage(msgInput.value); });
+  loadMessages();
+
+  // ---------- DARK MODE TOGGLE ----------
+  let dark = true;
+  document.getElementById('darkToggle').addEventListener('click', function(){
+    dark = !dark;
+    document.querySelector('body').style.background = dark ? '#3b0f0f' : '#fef9e7';
+    document.querySelector('body').style.color = dark ? '#fef9e7' : '#2a0a0a';
+    document.querySelectorAll('.glass-card').forEach(el=>{
+      el.style.background = dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)';
+    });
+    document.getElementById('darkLabel').innerText = dark ? 'Dark' : 'Light';
+  });
+
+  // ---------- FIREWORKS (diploma click) ----------
+  function fireworksEffect() {
+    for(let i=0;i<30;i++){
+      let el = document.createElement('div');
+      el.innerText = '🎆';
+      el.style.position = 'fixed';
+      el.style.left = (40+Math.random()*20)+'%';
+      el.style.top = (30+Math.random()*30)+'%';
+      el.style.fontSize = (2+Math.random()*4)+'rem';
+      el.style.pointerEvents = 'none';
+      el.style.zIndex = '9999';
+      el.style.transition = 'all 0.8s ease-out';
+      el.style.opacity = '1';
+      document.body.appendChild(el);
+      setTimeout(()=>{ el.style.transform = `translate(${(Math.random()-0.5)*400}px, ${(Math.random()-0.5)*400}px) scale(2) rotate(${Math.random()*360}deg)`; el.style.opacity = '0'; }, 50);
+      setTimeout(()=> el.remove(), 1000);
+    }
+  }
+
+  // ---------- BACKGROUND MUSIC (dummy) ----------
+  const playBtn = document.getElementById('playBtn');
+  let playing = false;
+  playBtn.addEventListener('click', ()=>{
+    playing = !playing;
+    playBtn.innerHTML = `<i class="fas fa-${playing ? 'pause' : 'play'}"></i>`;
+  });
+  document.getElementById('volumeSlider').addEventListener('input', function(e){ /* dummy */ });
+
+  // smooth scroll (native)
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
